@@ -37,7 +37,6 @@
 #define f_ltreqW	DEF_BIT5(&adfflg)           // LifeTime Write
 #define f_lf_areq	DEF_BIT6(&adfflg)			// LF_BlockA erase request											// BlockA erase request flag
 #define f_lf_breq	DEF_BIT7(&adfflg)			// LF_BlockB erase request
-#define f_si_ocv_update DEF_BIT8(&adfflg)       // SI OCV update flag
 
 
 
@@ -46,6 +45,8 @@
 #define FLASH_END_ADDR   ((uint32_t)0x0803C000)
 #define   DF_FLASH_OFFSET  0x0802E000
 
+
+#define RATE_OFFSET      0x4800
 #define  RECORD_OFFSET      0x5800
 #define  LIFETIMES_OFFSET   0x6000
 
@@ -93,7 +94,7 @@ uint8_t efuse_key_write(uint8_t *key);
 
 void revision_stage(void);
 
-void update_si_ocv(void);
+
 
 void DF_Erase_Record(void);
 uint8_t OSCM_EnterExit_Write(void);

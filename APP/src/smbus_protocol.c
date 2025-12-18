@@ -111,7 +111,7 @@ uint16_t t_com10_out ;
 
 
 uint16_t t_com90_out ;
-uint16_t t_com91_out ;
+uint16_t t_factor_ht_time ;
 uint16_t t_com92_out ;
 
 uint16_t t_com93_out ;
@@ -119,9 +119,9 @@ uint16_t t_com94_out ;
 uint16_t t_com95_out ;
 
 
-uint16_t t_com96_out ;
-uint16_t t_com97_out ;
-uint16_t t_com98_out ;
+uint16_t t_factor_rt_time ;
+uint16_t t_factor_lt_time ;
+uint16_t t_si_factor ;
 uint16_t t_com99_out = 0  ;
 uint16_t t_com9a_out ;
 uint16_t t_com9b_out ;
@@ -222,7 +222,7 @@ const _ST_SMB scom_no_tbl[] =
         {0x02, (uint8_t *)&t_com42_out},                             // 0x42 CellVoltage3()
         {0x02, (uint8_t *)&t_com43_out},                             // 0x43 CellVoltage4()
         {0x35, (uint8_t *)t_com44.data},                     // 0x44
-        {0x20, (uint8_t *)&t_com45_out},                             // 0x45
+        {0x02, (uint8_t *)&t_com45_out},                             // 0x45
         {0x02, (uint8_t *)NULL},                             // 0x46
         {0x02, (uint8_t *)&(_DAStatus1.PackVoltage)},        // 0x47
         {0x02, (uint8_t *)&t_com48},                         // 0x48 GPIORead()
@@ -298,14 +298,14 @@ const _ST_SMB scom_no_tbl[] =
         {0x02, (uint8_t *)&t_com8e_out},                             // 0x8e ()
         {0x02, (uint8_t *)&t_com8f_out},                             // 0x8f ()
         {0x02, (uint8_t *)&t_com90_out},                             // 0x90 ()
-        {0x02, (uint8_t *)&t_com91_out},                             // 0x91 ()
+        {0x02, (uint8_t *)&t_factor_ht_time},                             // 0x91 ()
         {0x02, (uint8_t *)&t_com92_out},                             // 0x92 ()
         {0x02, (uint8_t *)&t_com93_out},                             // 0x93 ()
         {0x02, (uint8_t *)&t_com94_out},                             // 0x94 ()
         {0x02, (uint8_t *)&t_com95_out},                             // 0x95 ()
-        {0x02, (uint8_t *)&t_com96_out},                             // 0x96 ()
-        {0x02, (uint8_t *)&t_com97_out},                             // 0x97 ()
-        {0x02, (uint8_t *)&t_com98_out},                             // 0x98 ()
+        {0x02, (uint8_t *)&t_factor_rt_time},                             // 0x96 ()
+        {0x02, (uint8_t *)&t_factor_lt_time},                             // 0x97 ()
+        {0x02, (uint8_t *)&t_si_factor},                             // 0x98 ()
         {0x02, (uint8_t *)&t_com99_out},                           // 0x99 ()
         {0x02, (uint8_t *)&t_com9a_out},                             // 0x9a ()
         {0x02, (uint8_t *)&t_com9b_out},                             // 0x9b ()
@@ -2158,6 +2158,7 @@ void SmbusMACWriteInstruction(void)
       if (LifeTimeData_WriteDF())
       {
         f_ltreqW = OFF;
+        Si_Compensate();
         lifetime_time_clear();
       }
     }
@@ -2167,9 +2168,5 @@ void SmbusMACWriteInstruction(void)
     f_AUTH = 0;
     Write_UpFlash();
   }
-  if(f_si_ocv_update)
-  {
-    f_si_ocv_update=0;
-    update_si_ocv();
-  }
 }
+

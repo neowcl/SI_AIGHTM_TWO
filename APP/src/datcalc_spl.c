@@ -68,10 +68,9 @@ uint16_t  tcpl_v;							// CP_L
 uint8_t   arcflg;							// Flags for RC
 // uint16_t Vol_0RSOC_time  ;
 uint16_t VoltagetoRSOCcount = 0 ;
-t_Si_Loss_Para t_si_loss_para;
 
-static uint32_t onedelay = 0;
-static uint32_t seconddelay = 0;
+uint16_t ocv_table_new[101];
+
 // uint8_t dsg_point_test;
 uint8_t Qmax_update_DSG_test  ; 
 uint8_t RSOC_USE_DF_test  ;
@@ -164,7 +163,7 @@ int16_t dis_fac_cpl = 100  ; // discharge factor when reach cpl voltage .
 
 
 
-int8_t CellTemp_use_rsoc;
+
 
 
 uint8_t  Count_13s_rsoc_1  ;
@@ -2209,28 +2208,28 @@ void Calc_RC(void)
 	RSOC_USE_DF_test = D_Control_flag_1_RSOC_USE_DF ;
 	Qmax_update_DSG_test =D_Control_flag_1_Qmax_update_DSG  ;  
 
-	CellTemp_use_rsoc = CellTemp ;
+	// CellTemp_use_rsoc = CellTemp ;
 
-	if ((uint16_t)((long)I_abs * 100 / D_Design_Capacity_mAh) >= 50)
-	{
-		if (CellTemp_use_rsoc >= 10)
-		{
-			D_0PVOLT = D_Discharge_0_voltage; // D_Discharge_0_voltage D_0PVOLT
-		}
-		if ((CellTemp_use_rsoc >= 5) && (CellTemp_use_rsoc < 10))
-		{
-			D_0PVOLT = D_Discharge_0_voltage-D_5_10_LIMIT; // D_0PVOLT5_Tempera_10   多串还是单串  ？   电压
-		}
-		else if (CellTemp_use_rsoc < 5)
-		{
-			// D_0PVOLT= D_0PVOLT_Tempera_less_than_5 ;
-			D_0PVOLT = D_Discharge_0_voltage-D_5_LIMIT;
-		}
-	}
-	else
-	{
-		D_0PVOLT = D_Discharge_0_voltage;
-	}
+	// if ((uint16_t)((long)I_abs * 100 / D_Design_Capacity_mAh) >= 50)
+	// {
+	// 	if (CellTemp_use_rsoc >= 10)
+	// 	{
+	// 		D_0PVOLT = D_Discharge_0_voltage; // D_Discharge_0_voltage D_0PVOLT
+	// 	}
+	// 	if ((CellTemp_use_rsoc >= 5) && (CellTemp_use_rsoc < 10))
+	// 	{
+	// 		D_0PVOLT = D_Discharge_0_voltage-D_5_10_LIMIT; // D_0PVOLT5_Tempera_10   多串还是单串  ？   电压
+	// 	}
+	// 	else if (CellTemp_use_rsoc < 5)
+	// 	{
+	// 		// D_0PVOLT= D_0PVOLT_Tempera_less_than_5 ;
+	// 		D_0PVOLT = D_Discharge_0_voltage-D_5_LIMIT;
+	// 	}
+	// }
+	// else
+	// {
+	// 	D_0PVOLT = D_Discharge_0_voltage;
+	// }
 
 	
  
@@ -2887,144 +2886,90 @@ void Init_Cap(void)
 	f_pi_pinghua = 0;
 }
 
-
-
-void SI_Loss_Calc(void)
+void Si_Compensate(void)
 {
-	uint16_t dsg_cap=0;
-    uint16_t aidxq1 = 0;
-	uint16_t Del_OCV;
-	uint8_t i_dex=0;
-	uint32_t factor_ht_time=0;
-	if (f_relax )
+	uint32_t factor_ht_time ;
+	uint32_t factor_rt_time ;
+	uint32_t factor_lt_time ;
+	uint32_t si_factor ;
+    uint8_t  i_dex;
+	for(i_dex = 0; i_dex < 21; i_dex++)
 	{
-		if (t_com0d <= D_Si_Loss_Start_SOC && t_com0d >= D_Si_Loss_End_SOC)
-		{
-			if (!f_si_start)
-			{
-				onedelay += Periodtime;
-				if (onedelay / TIME_TO_HOUR >= 1)
-				{
-					if (V_min >= D_Si_Loss_End_Voltage && V_min <= D_Si_Loss_Start_Voltage)
-					{
-						f_si_start = 1;
-						for (aidxq1 = 0; (aidxq1 < 102) && (V_min > SOC_OCV_103_TBL[aidxq1]); aidxq1++)
-							;
-						T_SI_PACK_START_SOC=(float)(V_min - SOC_OCV_103_TBL[aidxq1])/(SOC_OCV_103_TBL[aidxq1 + 1] 
-							- SOC_OCV_103_TBL[aidxq1])+aidxq1-1;
-			            t_com94_out=T_SI_PACK_START_SOC;
-						
-					}
-					else
-					{
-						Si_Loss_Init();
-					}
-				}
-			}
-			else
-			{
-				if (f_si_ready_dsg)
-				{
-					seconddelay += Periodtime;
-					if (seconddelay / TIME_TO_HOUR >= 1)
-					{
-						if (V_min >= D_Si_Loss_End_Voltage && V_min <= D_Si_Loss_Start_Voltage)
-						{
-							for (aidxq1 = 0; (aidxq1 < 102) && (V_min > SOC_OCV_103_TBL[aidxq1]); aidxq1++)
-								;
-							T_SI_PACK_END_SOC = (float)(V_min - SOC_OCV_103_TBL[aidxq1]) / (SOC_OCV_103_TBL[aidxq1 + 1] - SOC_OCV_103_TBL[aidxq1]) + aidxq1 - 1;
-							t_com95_out = T_SI_PACK_END_SOC;
-							dsg_cap=T_SI_PACK_CAP_CALC/4/3600;
-							t_com96_out=dsg_cap;
-							if (T_SI_PACK_START_SOC <= T_SI_PACK_END_SOC ||
-								dsg_cap <= 0.05 * D_Design_Capacity_mAh)
-							{
-								Si_Loss_Init();
-								return;
-							}
-							T_SI_PACK_CAP = dsg_cap * (D_Si_Loss_Start_SOC - D_Si_Loss_End_SOC) / (T_SI_PACK_START_SOC - T_SI_PACK_END_SOC);
-							t_com97_out=T_SI_PACK_CAP;
-							T_SI_PACK_LOSS = (D_Si_New_Capacity - T_SI_PACK_CAP) * 100 / D_Si_New_Capacity;
-							t_com98_out=T_SI_PACK_LOSS;
-							Del_OCV = ((D_Si_Loss_A * T_SI_PACK_LOSS) / 100 + D_Si_Loss_B) / 1000;
-							t_com93_out=Del_OCV;
-							if (T_SI_DELTA_OCV < DELTA_OCV_MAX)
-							{
-								T_SI_DELTA_OCV = Del_OCV;
-								f_si_loss_ready = 1;
-							}
-							T_SI_CALC_COUNT++;
-							if(T_SI_CALC_COUNT>CALC_COUNT_MAX)
-							{
-								Si_Loss_Init();
-							}
-							seconddelay = 0;
-						}
-						else
-						{
-							Si_Loss_Init();
-						}
-					}
-				}
-			}
-		}
+        factor_lt_time+= *(((uint32_t*)&LifeTimes_Time_Spent_in_UT_RSOC_A)+i_dex) ;
 	}
-	else
+	for(i_dex = 0; i_dex < 14; i_dex++)
 	{
-		if(f_si_start)
-		{
-			if(!f_discharge)
-			{
-				Si_Loss_Init();
-			}
-			else
-			{ 
-            T_SI_PACK_CAP_CALC += I_abs; 
-			  seconddelay=0;
-			  f_si_ready_dsg=1;
-			}
+		factor_rt_time+= *(((uint32_t*)&LifeTimes_Time_Spent_in_RT_RSOC_A)+i_dex) ;
+		factor_ht_time+= *(((uint32_t*)&LifeTimes_Time_Spent_in_HT_RSOC_A)+i_dex);
+	}
 
-			if(f_si_loss_ready)
-			{
-               f_si_loss_ready=0;
-			   f_si_loss_update=1;
-			}
-		}
-		else
-		{
-			Si_Loss_Init();
-		}
-
-	}
-	if (f_si_loss_update)
+	si_factor=(_CycleCount*D_SI_FactorA+factor_ht_time*D_SI_FactorHT+factor_rt_time*D_SI_FactorRT+factor_lt_time*D_SI_FactorLT)/100;
+	
+    if(si_factor>SI_FACTOR_150 && si_factor<=SI_FACTOR_300)
 	{
-		for (i_dex = 0; i_dex < 14; i_dex++)
-		{
-			factor_ht_time += *(((uint32_t *)&LifeTimes_Time_Spent_in_HT_RSOC_A) + i_dex);
-		}
-        t_com99_out=factor_ht_time;
-		if ((LifeTimes_Total_Firmware_Runtime - T_SI_TOTAL_RUNTIME_HRS) >= THIRDWEEK ||
-			(_CycleCount - T_SI_CYCLE_COUNT) >= 50 || (factor_ht_time-T_SI_HT_TIME) >= TEENDAYS)
-			{
-				f_si_ocv_update=1;
-				f_si_loss_update=0;
-				T_SI_TOTAL_RUNTIME_HRS=LifeTimes_Total_Firmware_Runtime;
-				T_SI_CYCLE_COUNT=_CycleCount;
-				T_SI_HT_TIME=factor_ht_time;
-			}
+		soc_ocv_correction(ocv_table_new ,SI_COMPENSATE_150);
 	}
+	else if(si_factor>SI_FACTOR_300 && si_factor<=SI_FACTOR_500)
+	{
+		soc_ocv_correction(ocv_table_new ,SI_COMPENSATE_300);
+	}
+	else if(si_factor>SI_FACTOR_500 && si_factor<=SI_FACTOR_800)
+	{
+       soc_ocv_correction(ocv_table_new ,SI_COMPENSATE_500);
+	}
+	else if(si_factor>SI_FACTOR_800 && si_factor<=SI_FACTOR_1000)
+	{
+        soc_ocv_correction(ocv_table_new ,SI_COMPENSATE_800);
+	}
+	else if(si_factor>SI_FACTOR_1000 && si_factor<=SI_FACTOR_1200)
+	{
+        soc_ocv_correction(ocv_table_new ,SI_COMPENSATE_1000);
+	}
+	else if(si_factor>SI_FACTOR_1200)
+	{
+        soc_ocv_correction(ocv_table_new ,SI_COMPENSATE_1200);
+	}
+    DataFlash_Write((uint32_t) & (SOC_OCV_103_TBL[1]), ocv_table_new, 101);
+
+    t_factor_ht_time = factor_ht_time ;
+    t_factor_rt_time = factor_rt_time ;
+    t_factor_lt_time = factor_lt_time ;
+	t_si_factor = si_factor ;
+   
+   
 }
 
-void Si_Loss_Init(void)
+void soc_ocv_correction(uint16_t* output, uint16_t* b)
 {
-	onedelay = 0 ;
-	seconddelay=0;
-	f_si_start = 0 ;
-	T_SI_PACK_CAP_CALC=0;
-	T_SI_PACK_START_SOC=0;
-	T_SI_PACK_END_SOC=0;
-	f_si_ready_dsg=0;
-	T_SI_CALC_COUNT=0;
+    int b_capacities[10] = {0, 10, 20, 30, 40, 60, 70, 80, 90, 100};
+	for (int i = 0; i <= 100; ++i)
+	{
+
+		int j = -1;
+		for (int k = 0; k < 9; ++k)
+		{
+			if (i >= b_capacities[k] && i <= b_capacities[k + 1])
+			{
+				j = k;
+				break;
+			}
+		}
+		if (j == -1 && i == 100)
+		{
+			j = 8;
+		}
+
+		int x0 = b_capacities[j];
+        int x1 = b_capacities[j + 1];
+        uint16_t y0 = b[j];
+        uint16_t y1 = b[j + 1];
+
+        uint16_t delta;
+        delta = y0 + (y1 - y0) * (i - x0) / (x1 - x0);
+        
+
+        output[i] =SOC_OCV_TBL[i+1]+delta;
+	}
 }
 
 

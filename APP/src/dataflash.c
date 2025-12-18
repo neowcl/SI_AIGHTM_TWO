@@ -454,21 +454,21 @@ void DFUdata_Chk(void)
 
 			Accaddress = eMac.MAC_T.nAltManufacturerAccess;
 			offset = (uint16_t)(Accaddress & 0x0FFF) + (MACDataLength - 2);
-
-			if ((Accaddress & 0x0FFF) <= FDSIZE)
+			if (Accaddress >= 0x4000 && Accaddress < RATE_OFFSET)
 			{
-				fdLimitW = FDSIZE - (Accaddress & 0x0FFF); // Description Write the flash address out of range
-				if (fdLimitW >= (MACDataLength - 2))
+				if ((Accaddress & 0x0FFF) <= FDSIZE)
 				{
-					fdLenW = MACDataLength - 2;
-				}
-				else
-				{
-					fdLenW = fdLimitW;
-				}
-				__disable_irq();
-				if (Accaddress >= 0x4000 && Accaddress < 0x4800)
-				{
+					fdLimitW = FDSIZE - (Accaddress & 0x0FFF); // Description Write the flash address out of range
+					if (fdLimitW >= (MACDataLength - 2))
+					{
+						fdLenW = MACDataLength - 2;
+					}
+					else
+					{
+						fdLenW = fdLimitW;
+					}
+					__disable_irq();
+
 					if ((offset >= FLASH_PAGE_SIZE) && ((Accaddress & 0x0FFF) < FLASH_PAGE_SIZE))
 					{
 						advanceLen = FLASH_PAGE_SIZE - (Accaddress & 0x0FFF);
@@ -481,10 +481,39 @@ void DFUdata_Chk(void)
 						DataFlash_Write((DF_FLASH_OFFSET + Accaddress), &eMac.MAC_T.nMACData[0], fdLenW);
 					}
 				}
+				calc_DFSignature();
+				__enable_irq();
 			}
-			calc_DFSignature();
+			else if (Accaddress >= RATE_OFFSET && Accaddress < RECORD_OFFSET)
+			{
+
+				fdLimitW = RECORD_OFFSET - Accaddress; // Description Write the flash address out of range
+				if (fdLimitW >= (MACDataLength - 2))
+				{
+					fdLenW = MACDataLength - 2;
+				}
+				else
+				{
+					fdLenW = fdLimitW;
+				}
+				__disable_irq();
+
+				if ((offset >= FLASH_PAGE_SIZE) && ((Accaddress & 0x0FFF) < FLASH_PAGE_SIZE))
+				{
+					advanceLen = FLASH_PAGE_SIZE - (Accaddress & 0x0FFF);
+					remainLen = fdLenW - advanceLen;
+					DataFlash_Write((DF_FLASH_OFFSET + Accaddress), &eMac.MAC_T.nMACData[0], advanceLen);
+					DataFlash_Write((DF_FLASH_OFFSET + Accaddress + advanceLen), &eMac.MAC_T.nMACData[advanceLen], remainLen);
+				}
+				else
+				{
+					DataFlash_Write((DF_FLASH_OFFSET + Accaddress), &eMac.MAC_T.nMACData[0], fdLenW);
+				}
+				
+				__enable_irq();
+		
+			}
 			DFUpdate.FLAG = 0;
-			__enable_irq();
 		}
 
 		if (DFUpdate.SecKeys)
@@ -859,14 +888,3 @@ void revision_stage(void)
 	NVIC_SystemReset();
 }
 
-void update_si_ocv(void)
-{
-	uint16_t ocv_table_new[89];
-	uint8_t i_dex=0;
-	for(i_dex=0;i_dex<89;i_dex++)
-	{
-		ocv_table_new[i_dex] = SOC_OCV_103_TBL[7+i_dex];
-	}
-	DataFlash_Write((uint32_t) & (SOC_OCV_103_TBL[7]), ocv_table_new, 89);
-
-}

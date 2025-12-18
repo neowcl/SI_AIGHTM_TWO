@@ -179,14 +179,14 @@ extern uint16_t t_com8f_out ;
 
 extern uint16_t t_com10_out ;
 extern uint16_t t_com90_out ;
-extern uint16_t t_com91_out ;
+extern uint16_t t_factor_ht_time ;
 extern uint16_t t_com92_out ;
 extern uint16_t t_com93_out ;
 extern uint16_t t_com94_out ;
 extern uint16_t t_com95_out ;
-extern uint16_t t_com96_out ;
-extern uint16_t t_com97_out ;
-extern uint16_t t_com98_out ;
+extern uint16_t t_factor_rt_time ;
+extern uint16_t t_factor_lt_time ;
+extern uint16_t t_si_factor ;
 extern uint16_t t_com99_out ;
 extern uint16_t t_com9a_out ;
 extern uint16_t t_com9b_out ;

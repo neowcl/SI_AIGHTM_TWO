@@ -22,6 +22,12 @@ typedef struct
     uint16_t res_c3t2[103];
     uint16_t res_c3t3[103];
     uint16_t soc_ocv_new_table[103];
+    uint16_t si_Compensate_150[10];
+    uint16_t si_Compensate_300[10];
+    uint16_t si_Compensate_500[10];
+    uint16_t si_Compensate_800[10];
+    uint16_t si_Compensate_1000[10];
+    uint16_t si_Compensate_1200[10];
 }RA_VALUE;
 
 
@@ -36,6 +42,14 @@ typedef struct
 #define Res_C3T1      ra_value.res_c3t1
 #define Res_C3T2      ra_value.res_c3t2
 #define Res_C3T3      ra_value.res_c3t3
+
+#define SI_COMPENSATE_150    ra_value.si_Compensate_150
+#define SI_COMPENSATE_300    ra_value.si_Compensate_300
+#define SI_COMPENSATE_500    ra_value.si_Compensate_500
+#define SI_COMPENSATE_800    ra_value.si_Compensate_800
+#define SI_COMPENSATE_1000    ra_value.si_Compensate_1000
+#define SI_COMPENSATE_1200    ra_value.si_Compensate_1200
+
 
 extern const volatile RA_VALUE ra_value;
 

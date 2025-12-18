@@ -1422,24 +1422,17 @@ typedef struct{
 #define D_QCap_Capcity_table_C4_T4                        	flashdata.b_CP_Correction.s_QCap_Table.m_QCap_Capcity_table_C4_T4
 #define D_QCap_Capcity_table_C4_T5                        	flashdata.b_CP_Correction.s_QCap_Table.m_QCap_Capcity_table_C4_T5
 
-
 typedef struct{
-	uint16_t                            m_Si_New_Capacity;                    	/*说明:*/
-	uint8_t                          	m_Si_Loss_Start_SOC;                	/*说明:*/
-	uint8_t                          	m_Si_Loss_End_SOC;              	/*说明:*/
-	uint16_t                            m_Si_Loss_Start_Voltage; 
-	uint16_t						  	m_Si_Loss_End_Voltage;
-	int32_t                             m_Si_Loss_A;
-	int32_t                             m_Si_Loss_B;
-}S_Si_Loss_Para;
+	uint16_t  m_FactorA;
+	uint16_t  m_FactorHT;
+	uint16_t  m_FactorRT; 
+    uint16_t  m_FactorLT;
+}S_SI_Factor;
 
-#define D_Si_New_Capacity                                	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_New_Capacity
-#define D_Si_Loss_Start_SOC                               	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_Loss_Start_SOC
-#define D_Si_Loss_End_SOC                                 	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_Loss_End_SOC
-#define D_Si_Loss_Start_Voltage                           	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_Loss_Start_Voltage
-#define D_Si_Loss_End_Voltage                             	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_Loss_End_Voltage
-#define D_Si_Loss_A                                      	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_Loss_A
-#define D_Si_Loss_B                                      	flashdata.b_CP_Correction.s_Si_Loss_Para.m_Si_Loss_B
+#define D_SI_FactorA                                     	flashdata.b_CP_Correction.s_SI_Factor.m_FactorA
+#define D_SI_FactorHT                                    	flashdata.b_CP_Correction.s_SI_Factor.m_FactorHT
+#define D_SI_FactorRT                                    	flashdata.b_CP_Correction.s_SI_Factor.m_FactorRT
+#define D_SI_FactorLT                                    	flashdata.b_CP_Correction.s_SI_Factor.m_FactorLT
 
 
 typedef struct{
@@ -3311,7 +3304,7 @@ typedef struct{
 	S_RA_Para_table                    	s_RA_Para_table;
 	S_CPL_Table                        	s_CPL_Table;
 	S_QCap_Table                       	s_QCap_Table;
-	S_Si_Loss_Para                      s_Si_Loss_Para;
+	S_SI_Factor 					  	s_SI_Factor;
 }B_CP_Correction;
 
 typedef struct{
